@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Silent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main>
+    <h1>🔕 Smart Silent</h1>
+    <p class="sub">Find out which callers deserve to get through, and when your phone can stay quiet.</p>
+
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    {% if result %}<div class="result">Predicted priority: <strong>{{ result }}</strong></div>{% endif %}
+    <div class="card sample">
+        <h2>Just exploring?</h2>
+        <p>See the app in action on built-in example data. No upload needed.</p>
+        <a class="btn" href="/sample">Try with sample data</a>
+        <a class="link" href="/sample.csv">Download the sample CSV to see the format</a>
+    </div>
+    <div class="grid">
+        <form class="card" method="POST" action="/upload" enctype="multipart/form-data">
+            <h2>Upload your call log</h2>
+            <p>Android call log as CSV. Processed in memory, never saved.</p>
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Analyse</button>
+        </form>
+
+        <form class="card" method="POST" action="/predict">
+            <h2>Try a single contact</h2>
+            <label>Calls per month <input type="number" name="calls" min="1" required></label>
+            <label>Avg call length (minutes) <input type="number" step="0.1" name="avg_duration" min="0" required></label>
+            <label>Usual hour of call (0-23) <input type="number" step="0.5" name="avg_hour" min="0" max="23" required></label>
+            <label>Calls you answer (%) <input type="number" name="answered" min="0" max="100" required></label>
+            <button type="submit">Predict priority</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

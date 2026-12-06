@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Silent - Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main>
+    <a href="/">← Back</a>
+    <h1>Your call patterns</h1>
+    {% if is_sample %}
+    <div class="banner">You're viewing <strong>sample data</strong>. <a href="/">Go back and upload your own call log</a> to see your real patterns.</div>
+    {% endif %}
+    <p class="sub">{{ total_calls }} calls analysed ·
+        {{ counts.get('HIGH', 0) }} high · {{ counts.get('MEDIUM', 0) }} medium · {{ counts.get('LOW', 0) }} low priority contacts</p>
+
+    {% if low_hours %}
+    <div class="result">🔕 Low-priority callers ring most around <strong>{{ low_hours | join(', ') }}</strong>. These are the best hours to silence.</div>
+    {% endif %}
+
+    {% if agreement is not none %}
+    <p class="note">Model agreement with scoring rule (cross-validated): {{ (agreement * 100) | round(1) }}%. This is not ground-truth accuracy.</p>
+    {% endif %}
+
+    <table>
+        <tr><th>Contact</th><th>Calls</th><th>Avg length (min)</th><th>Usual hour</th><th>Answered</th><th>Priority</th></tr>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.contact }}</td>
+            <td>{{ r.calls }}</td>
+            <td>{{ r.avg_duration }}</td>
+            <td>{{ r.avg_hour }}</td>
+            <td>{{ (r.answered_ratio * 100) | round | int }}%</td>
+            <td><span class="tag {{ r.priority }}">{{ r.priority }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+</main>
+</body>
+</html>
