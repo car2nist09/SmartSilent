@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, Response
 import pandas as pd
 import numpy as np
+from notifications import generate_sample, analyse, load_upload
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import cross_val_score
@@ -198,7 +199,28 @@ def predict():
         return render_template('index.html', error='Please fill in every field with numbers.')
     X = default_scaler.transform(pd.DataFrame([vals], columns=FEATURES))
     return render_template('index.html', result=default_knn.predict(X)[0])
+@app.route('/notifications')
+def notif_sample():
+    return render_template('notifications.html', r=analyse(generate_sample()), is_sample=True)
 
+
+@app.route('/notifications/sample.csv')
+def notif_csv():
+    csv = generate_sample().to_csv(index=False)
+    return Response(csv, mimetype='text/csv',
+                    headers={'Content-Disposition': 'attachment; filename=sample_notifications.csv'})
+
+
+@app.route('/notifications/upload', methods=['POST'])
+def notif_upload():
+    file = request.files.get('file')
+    if not file or not file.filename.lower().endswith('.csv'):
+        return render_template('index.html', error='Please upload a .csv file.')
+    try:
+        raw = pd.read_csv(file, encoding_errors='replace')
+        return render_template('notifications.html', r=analyse(load_upload(raw)), is_sample=False)
+    except Exception as e:
+        return render_template('index.html', error=f'Could not read that file: {e}')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

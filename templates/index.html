@@ -17,6 +17,16 @@
         <a class="btn" href="/sample">Try with sample data</a>
         <a class="link" href="/sample.csv">Download the sample CSV to see the format</a>
     </div>
+        <div class="card sample">
+        <h2>Notification ranking</h2>
+        <p>Predicts which app notifications you're likely to respond to, from the app, time of day and how often that app has pinged you recently.</p>
+        <a class="btn" href="/notifications">Try with sample notifications</a>
+        <a class="link" href="/notifications/sample.csv">Download the sample CSV</a>
+        <form method="POST" action="/notifications/upload" enctype="multipart/form-data" style="margin-top:14px">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Analyse my notification log</button>
+        </form>
+    </div>
     <div class="grid">
         <form class="card" method="POST" action="/upload" enctype="multipart/form-data">
             <h2>Upload your call log</h2>

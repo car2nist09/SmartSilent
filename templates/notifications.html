@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Silent - Notifications</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main>
+    <a href="/">← Back</a>
+    <h1>Notification ranking</h1>
+    {% if is_sample %}
+    <div class="banner"><strong>Simulated data.</strong> The response behaviour in this sample was written by hand (night-time, bursts, per-app habits), so the results show the pipeline works. They say nothing about real users.</div>
+    {% endif %}
+    <p class="sub">{{ r.n }} notifications · trained on the first {{ r.n_train }}, tested on the most recent {{ r.n_test }}</p>
+
+    <div class="result">Accuracy on unseen notifications: <strong>{{ r.accuracy }}%</strong>
+        vs <strong>{{ r.baseline }}%</strong> for always guessing the most common outcome{% if r.auc %} · AUC {{ r.auc }}{% endif %}</div>
+
+    <h2>Which factors mattered</h2>
+    <table>
+        <tr><th>Factor</th><th>Share of model importance</th></tr>
+        {% for name, pct in r.factors %}<tr><td>{{ name }}</td><td>{{ pct }}%</td></tr>{% endfor %}
+    </table>
+
+    <h2>Apps</h2>
+    <table>
+        <tr><th>App</th><th>Alerts / day</th><th>You responded</th><th>Predicted</th><th>Priority</th></tr>
+        {% for a in r.apps %}
+        <tr><td>{{ a.app }}</td><td>{{ a.per_day }}</td><td>{{ a.rate }}%</td><td>{{ a.predicted }}%</td>
+            <td><span class="tag {{ a.tier }}">{{ a.tier }}</span></td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>Latest 15 notifications, ranked</h2>
+    <table>
+        <tr><th>Time</th><th>App</th><th>Chance of response</th><th>Priority</th><th>Actually responded</th></tr>
+        {% for n in r.inbox %}
+        <tr><td>{{ n.time }}</td><td>{{ n.app }}</td><td>{{ n.prob }}%</td>
+            <td><span class="tag {{ n.tier }}">{{ n.tier }}</span></td><td>{{ n.responded }}</td></tr>
+        {% endfor %}
+    </table>
+</main>
+</body>
+</html>
